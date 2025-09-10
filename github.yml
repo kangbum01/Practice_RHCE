@@ -18,6 +18,12 @@
       ansible.builtin.command: git config user.email "alvin852@naver.com"
       args:
         chdir: "{{ dest_dir }}"
+    - name: Rename branch to main
+      ansible.builtin.command: git branch -M main
+      args:
+        chdir: "{{ dest_dir }}"
+      ignore_errors: yes
+
     - name: Add all files
       ansible.builtin.command: git add .
       args:
