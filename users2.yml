@@ -1,0 +1,26 @@
+---
+- name: Add Users
+  hosts: all
+  vars_files:
+    - userlist.yml
+    - pw.yml
+  tasks:
+    - name: Add developer user (dev/test 전용)
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        groups: "{{ item.groups }}"
+        password: "{{ pw_developer | password_hash('sha512') }}"
+      loop: "{{ users }}"
+      when:
+        - "'developer' == item.username"
+        - inventory_hostname in groups['dev'] or inventory_hostname in groups['test']
+
+    - name: Add manager user (prod 전용)
+      ansible.builtin.user:
+        name: "{{ item.username }}"
+        groups: "{{ item.groups }}"
+        password: "{{ pw_manager | password_hash('sha512') }}"
+      loop: "{{ users }}"
+      when:
+        - "'manager' == item.username"
+        - inventory_hostname in groups['prod']

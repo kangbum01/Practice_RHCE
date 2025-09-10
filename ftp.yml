@@ -1,0 +1,49 @@
+---
+- name: FTP server
+  hosts: test
+  tasks:
+    #############################
+    # 대상 : test
+    #작업:
+    #패키지 설치 - vsftpd, ftp
+    #서비스 설정 - /etc/vsftpd/*
+    #	- vsftpd.conf - anonymous_enable=no
+    #	- user_list - delete root
+    #	- ftpusers - delete root
+    #서비스 기동 - vsftpd, firewalld
+    #방화벽 등록 - ftp
+    ############################
+    - name: 1) Install packages - vsftpd, ftp
+      ansible.builtin.yum:
+        name:
+          - vsftpd
+          - ftp
+        state: present
+    - name: 2) Configuring service - user_list, ftpusers
+      ansible.builtin.lineinfile:
+        path: "/etc/vsftpd/{{ item }}"
+        state: absent
+        regexp: 'root'
+      loop:
+        - user_list
+        - ftpusers
+    - name: 2) Configuring service - vsftpd.conf
+      ansible.builtin.lineinfile:
+        path: /etc/vsftpd/vsftpd.conf
+        regexp: "^anonymous_enable"
+        line: anonymous_enable=NO
+    - name: 3) Start service
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+      loop:
+        - vsftpd
+        - firewalld
+    - name: 4) Firewall - ftp
+      ansible.posix.firewalld:
+        service: ftp
+        state: enabled
+        permanent: true
+        immediate: true
+
+        

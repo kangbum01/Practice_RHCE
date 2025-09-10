@@ -1,0 +1,12 @@
+---
+- name: Change the Default Target
+  hosts: all
+  tasks:
+    - name: Change the Default Target - multi-user
+      ansible.builtin.command:
+        cmd: systemctl set-default multi-user.target
+      changed_when: false
+    - name: Change runtime systemd target
+      ansible.builtin.command:
+        cmd: systemctl isolate multi-user.target
+      changed_when: false

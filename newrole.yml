@@ -1,0 +1,7 @@
+---
+- name: Install packages
+  hosts: webservers
+  tasks:
+    - name: Install packages
+      ansible.builtin.include_role:
+        name: apache

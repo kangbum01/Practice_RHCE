@@ -1,0 +1,43 @@
+---
+# tasks file for apache
+##################################################
+# 1) Install packages - httpd, mod_ssl, firewalld
+# 2) Configure service
+#   * index.html.j2 --> /var/www/html/index.html
+#     -> Welcome to HOSTNAME to IPADDRESS.
+# 3) Start the services - firewalld, httpd
+# 4) Open ports- http, https
+#################################################
+- name: Install packages
+  ansible.builtin.yum:
+    name:
+      - httpd
+      - mod_ssl
+      - firewalld
+    state: present
+
+- name: Configure service
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: '0644'
+
+- name: Start the services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+  loop:
+    - httpd
+    - firewalld
+
+- name: Open ports -https, http
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop:
+    - https
+    - http
+
+

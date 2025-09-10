@@ -1,0 +1,37 @@
+---
+- name: Make the WEB contents
+  hosts: webservers
+  tasks:
+    #########################################################
+    # 1)/webdev (group:apache, permL2775)
+    # => SELinux
+    # 2) Symbolic link
+    # => src: /webdev dest: /var/www/html/webdev
+    # 3) /webdev/index.html => WEBSERVERS
+    #########################################################
+  - name: Make dir - /webdev
+    ansible.builtin.file:
+      path: /webdev
+      group: apache
+      state: directory
+      mode: '2775'
+  - name: Write html
+    ansible.builtin.copy:
+      content: 'WEBSERVERS\n'
+      dest: /webdev/index.html
+      mode: '0644'
+  - name: Link
+    ansible.builtin.file:
+      dest: /var/www/html/webdev
+      src: /webdev
+      state: link
+  - name: Configure SELinux
+    community.general.sefcontext:
+      target: '/webdev(/.*)?'
+      setype: httpd_sys_content_t
+      state: present
+
+  - name: Apply new SELinux file context to filesystem
+    ansible.builtin.command: restorecon -irv /webdev
+
+

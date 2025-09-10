@@ -1,0 +1,41 @@
+---
+- name: Git repository with SSH
+  hosts: localhost
+  vars:
+    repo_url: "git@github.com:kangbum01/Practice_RHCE.git"
+    dest_dir: "/home/ansible/project"
+    branch: "main"
+  tasks:
+    - name: Git init
+      ansible.builtin.command: git init
+      args:
+        chdir: "{{ dest_dir }}"
+    - name: Configure git username
+      ansible.builtin.command: git config user.name "kangbum01"
+      args:
+        chdir: "{{ dest_dir }}"
+    - name: Configure git useremail
+      ansible.builtin.command: git config user.email "alvin852@naver.com"
+      args:
+        chdir: "{{ dest_dir }}"
+    - name: Add all files
+      ansible.builtin.command: git add .
+      args:
+        chdir: "{{ dest_dir }}"
+
+    - name: Commit
+      ansible.builtin.command: git commit -m "First commit"
+      args:
+        chdir: "{{ dest_dir }}"
+    
+    - name: Add remote origin
+      ansible.builtin.command: git remote add origin "{{ repo_url }}"
+      args:
+        chdir: "{{ dest_dir }}"
+      ignore_errors: yes
+
+    - name: Push to remote
+      ansible.builtin.command: git push -u origin "{{ branch }}"
+      args:
+        chdir: "{{ dest_dir }}"
+

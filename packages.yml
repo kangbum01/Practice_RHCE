@@ -1,0 +1,20 @@
+---
+- name: Install packages
+  hosts: dev,test,prod
+  tasks:
+    - name: Install the packages - php, mariadb
+      ansible.builtin.yum:
+        name:
+          - php
+          - mariadb
+        state: present
+
+- name: Install packages 2
+  hosts: dev
+  tasks:
+    - name: Install group packages - Development Tools, iotop
+      ansible.builtin.yum:
+        name:
+          - "@Development Tools"
+          - iotop
+        state: present
